@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Appointly.API/Appointly.API.csproj" />
+  <Project Path="Appointly.Application/Appointly.Application.csproj" />
+  <Project Path="Appointly.Domain/Appointly.Domain.csproj" />
+  <Project Path="Appointly.Infrastructure/Appointly.Infrastructure.csproj" />
+  <Project Path="Appointly.Shared/Appointly.Shared.csproj" />
+</Solution>
