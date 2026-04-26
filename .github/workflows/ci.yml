@@ -18,32 +18,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # Dile gore aciklamayi acin:
-      #
-      # - name: Setup Node.js
-      #   uses: actions/setup-node@v4
-      #   with:
-      #     node-version: "20"
-      #     cache: "npm"
-      #
-      # - name: Setup .NET
-      #   uses: actions/setup-dotnet@v4
-      #   with:
-      #     dotnet-version: "8.0.x"
-      #
-      # - name: Setup Python
-      #   uses: actions/setup-python@v5
-      #   with:
-      #     python-version: "3.12"
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
 
-      - name: Install
-        run: echo "TODO: kurulum komutunu ekleyin (orn. npm ci, dotnet restore)"
-
-      - name: Lint
-        run: echo "TODO: lint komutunu ekleyin"
-
-      - name: Test
-        run: echo "TODO: test komutunu ekleyin"
+      - name: Restore
+        run: dotnet restore Appointly.slnx
 
       - name: Build
-        run: echo "TODO: build komutunu ekleyin"
+        run: dotnet build Appointly.slnx --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test Appointly.slnx --configuration Release --no-build --verbosity normal

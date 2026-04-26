@@ -1,42 +1,73 @@
-# Project Name
+# Appointly API
 
-> Kısa bir cümlelik proje açıklaması.
+> Çok kiracılı (multi-tenant) randevu ve salon yönetimi platformunun .NET 10 tabanlı backend API'si.
 
 ## Genel Bakış
 
-Projenin ne işe yaradığını, hangi sorunu çözdüğünü 2-3 cümleyle anlat.
+Appointly API; her kiracıya ayrı PostgreSQL şeması veren, JWT tabanlı kimlik doğrulama, abonelik planları ve SMS kredi paketleri yönetimi sunan bir SaaS backend uygulamasıdır. Kiracılar subdomain üzerinden çözümlenir; SuperAdmin platformu, TenantAdmin ise kendi kiracısını yönetir.
+
+Çözüm Clean Architecture katmanları ile düzenlenmiştir: `Appointly.Domain`, `Appointly.Application`, `Appointly.Infrastructure`, `Appointly.API` ve ortak `Appointly.Shared`.
 
 ## Gereksinimler
 
-- Gereksinim 1 (örn. Node.js 20+, .NET 8, AL Language extension)
-- Gereksinim 2
+- .NET 10 SDK
+- PostgreSQL 14+
+- `dotnet-ef` aracı (migration için): `dotnet tool install --global dotnet-ef`
 
 ## Kurulum
 
 ```bash
-git clone https://github.com/<kullanici>/<repo>.git
-cd <repo>
-# kurulum komutlari
+git clone https://github.com/mustafabeyazbulut/Appointly-Api.git
+cd Appointly-Api
+dotnet restore
 ```
+
+`Appointly.API/appsettings.json` dosyasındaki bağlantı dizesini ve JWT imzalama anahtarını kendi ortamınıza göre güncelleyin (production değerleri için user secrets / environment variables kullanın).
 
 ## Kullanim
 
 ```bash
-# ornek komut
+dotnet run --project Appointly.API
 ```
+
+Uygulama çalıştığında:
+
+- HTTP: <http://localhost:5151>
+- HTTPS: <https://localhost:7209>
+- Swagger UI (Development): <https://localhost:7209/swagger>
+
+İlk çalıştırmada migration'lar otomatik uygulanır ve seed verisi (roller, varsayılan planlar, SMS paketleri, SuperAdmin kullanıcı) yüklenir.
 
 ## Yapilandirma
 
-Ortam degiskenleri veya yapilandirma dosyalari hakkinda kisa bilgi.
+`appsettings.json` üzerinden okunan başlıca ayarlar:
 
-| Degisken | Aciklama | Varsayilan |
-|----------|----------|------------|
-| `EXAMPLE_VAR` | Ornek aciklama | `value` |
+| Bölüm / Anahtar | Açıklama | Varsayılan |
+|-----------------|----------|------------|
+| `ConnectionStrings:Postgres` | PostgreSQL bağlantı dizesi | `Host=localhost;Port=5432;Database=appointly;...` |
+| `Jwt:SigningKey` | JWT imzalama anahtarı (en az 32 karakter, gizli) | *gerçek değerle değiştirilmeli* |
+| `Jwt:Issuer` | Token issuer | `Appointly` |
+| `Jwt:Audience` | Token audience | `AppointlyClients` |
+| `Jwt:AccessTokenMinutes` | Access token ömrü (dk) | `60` |
+| `Jwt:RefreshTokenDays` | Refresh token ömrü (gün) | `7` |
+| `SuperAdmin:Email` | Seed edilen platform yöneticisinin e-postası | `superadmin@appointly.local` |
+| `SuperAdmin:Password` | Seed edilen platform yöneticisinin şifresi | *gerçek değerle değiştirilmeli* |
 
 ## Gelistirme
 
 ```bash
-# build / test komutlari
+dotnet build
+dotnet test
+
+# Yeni migration eklemek
+dotnet ef migrations add <MigrationAdi> \
+    --project Appointly.Infrastructure \
+    --startup-project Appointly.API
+
+# Veritabanını güncellemek
+dotnet ef database update \
+    --project Appointly.Infrastructure \
+    --startup-project Appointly.API
 ```
 
 ## Lisans
